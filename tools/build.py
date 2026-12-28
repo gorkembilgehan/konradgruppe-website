@@ -86,6 +86,7 @@ def page(head, foot, title, desc, path, main, extra_head="", image="assets/hero.
 
 
 ARTICLE_CSS = """<style>
+.k-skip{}
 .post h2{margin:32px 0 0;font-size:28px;line-height:1.2;font-weight:700}
 .post h3{margin:24px 0 0;font-size:21px;font-weight:700}
 .post p,.post li{font-size:18px;line-height:1.7;color:#3d4852}
@@ -99,12 +100,13 @@ ARTICLE_CSS = """<style>
 
 
 def card(p):
-    return (f'<a href="{p["url"]}" style="text-decoration: none; color: inherit; background: #ffffff; border-radius: 10px; '
-            f'border: 1px solid #e4e9ee; padding: 28px; display: flex; flex-direction: column; gap: 10px">'
-            f'<span style="font-size: 14px; color: #5b6773">{de_date(p["date"])}</span>'
-            f'<span style="font-size: 21px; font-weight: 700; line-height: 1.3; color: #141a1f">{html.escape(p["title"])}</span>'
-            f'<span style="font-size: 16px; line-height: 1.55; color: #3d4852">{html.escape(p["description"])}</span>'
-            f'<span style="font-size: 16px; font-weight: 600; color: #0f6fa6">Weiterlesen →</span></a>')
+    img = "/" + p["image"].lstrip("/")
+    return (f'<a class="k-card reveal" href="/{p["url"]}">'
+            f'<div class="k-card__media" style="aspect-ratio:16/10"><img class="k-card__img" src="{img}" alt="" loading="lazy"></div>'
+            f'<div class="k-card__body"><span class="k-tag">{de_date(p["date"])}</span>'
+            f'<h3 class="k-h3">{html.escape(p["title"])}</h3>'
+            f'<p class="k-text">{html.escape(p["description"])}</p>'
+            f'<span class="k-card__more">Weiterlesen →</span></div></a>')
 
 
 def main():
@@ -116,10 +118,9 @@ def main():
         others = [q for q in posts if q is not p][:3]
         more = ""
         if others:
-            more = ('<section style="display: flex; flex-direction: column; gap: 18px; margin-top: 24px">'
-                    '<h2 style="margin: 0; font-size: 24px; font-weight: 700">Weitere Ratgeber</h2>'
-                    '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px">'
-                    + "".join(card(q) for q in others) + "</div></section>")
+            more = ('<section class="k-section k-section--tint"><div class="k-container">'
+                    '<div class="k-head"><p class="k-eyebrow">Weiterlesen</p><h2 class="k-h2">Weitere Ratgeber</h2></div>'
+                    '<div class="k-grid k-grid--3">' + "".join(card(q) for q in others) + "</div></div></section>")
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": p["title"],
               "description": p["description"], "datePublished": p["date"], "dateModified": p["date"],
               "inLanguage": "de", "image": BASE + p["image"], "mainEntityOfPage": BASE + p["url"],
@@ -127,27 +128,29 @@ def main():
               "publisher": {"@type": "Organization", "name": "Penza Trading GmbH",
                             "logo": {"@type": "ImageObject", "url": BASE + "assets/logo.png"}}}
         extra = ARTICLE_CSS + '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + "</script>\n"
-        body = (f'<main style="max-width: 820px; margin: 0 auto; padding: 56px 24px 96px; display: flex; flex-direction: column; gap: 28px">'
-                f'<nav aria-label="Brotkrumen" style="font-size: 15px"><a href="/">Start</a> › <a href="ratgeber.html">Ratgeber</a></nav>'
-                f'<article class="post" style="display: flex; flex-direction: column">'
-                f'<p style="margin: 0; font-size: 15px; color: #5b6773">{de_date(p["date"])}</p>'
-                f'<h1 style="margin: 8px 0 0; font-size: 44px; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em">{html.escape(p["title"])}</h1>'
-                f'<p style="margin: 18px 0 0; font-size: 20px; line-height: 1.55; color: #3d4852">{html.escape(p["description"])}</p>'
-                f'<img src="{p["image"]}" alt="{html.escape(p.get("alt") or p["title"], quote=True)}" style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-top: 28px">'
+        img = "/" + p["image"].lstrip("/")
+        body = (f'<main id="inhalt">'
+                f'<section class="k-phero"><div class="k-phero__inner"><div>'
+                f'<nav class="k-crumbs" aria-label="Brotkrumen"><a href="/">Start</a> › <a href="/ratgeber.html">Ratgeber</a></nav>'
+                f'<p class="k-eyebrow">Ratgeber · {de_date(p["date"])}</p>'
+                f'<h1 class="k-h1" style="font-size:clamp(34px,4.4vw,58px)">{html.escape(p["title"])}</h1>'
+                f'<p class="k-lead">{html.escape(p["description"])}</p></div>'
+                f'<img src="{img}" alt="{html.escape(p.get("alt") or p["title"], quote=True)}"></div></section>'
+                f'<div class="k-main"><article class="post" style="display: flex; flex-direction: column">'
                 f'{p["body"]}</article>'
-                f'<aside style="background: #f3f6f9; border-radius: 10px; padding: 28px; display: flex; flex-direction: column; gap: 10px">'
+                f'<aside style="background: var(--k-bg); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 10px; margin-top: 24px">'
                 f'<strong style="font-size: 20px">Fragen zu KONRAD?</strong>'
                 f'<span style="font-size: 17px; line-height: 1.6; color: #3d4852">Zu Größe, Technik oder Bezug beraten wir Sie gern: '
-                f'<a href="mailto:info@konradgruppe.com">info@konradgruppe.com</a></span></aside>'
+                f'<a href="mailto:info@konradgruppe.com">info@konradgruppe.com</a></span></aside></div>'
                 f'{more}</main>')
         write(p["url"], page(head, foot, p["title"] + " | KONRAD Ratgeber", p["description"], p["url"], body, extra, p["image"]))
 
-    listing = "".join(card(p) for p in posts) or '<p style="font-size: 18px; color: #3d4852">Bald finden Sie hier unsere ersten Beiträge.</p>'
-    body = ('<main style="max-width: 1200px; margin: 0 auto; padding: 72px 24px 96px; display: flex; flex-direction: column; gap: 36px">'
-            '<div style="display: flex; flex-direction: column; gap: 12px; max-width: 760px">'
-            '<h1 style="margin: 0; font-size: 48px; line-height: 1.08; font-weight: 800; letter-spacing: -0.02em">Ratgeber</h1>'
-            '<p style="margin: 0; font-size: 20px; line-height: 1.55; color: #3d4852">Wissen rund um Plattenheizkörper, Fußbodenheizung und Heizkreisverteiler – verständlich erklärt.</p></div>'
-            '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px">' + listing + "</div></main>")
+    listing = "".join(card(p) for p in posts) or '<p class="k-text">Bald finden Sie hier unsere ersten Beiträge.</p>'
+    body = ('<main id="inhalt"><section class="k-phero k-phero--plain"><div class="k-phero__inner"><div>'
+            '<nav class="k-crumbs" aria-label="Brotkrumen"><a href="/">Start</a> › Ratgeber</nav>'
+            '<p class="k-eyebrow">Wissen</p><h1 class="k-h1">Ratgeber</h1>'
+            '<p class="k-lead">Wissen rund um Plattenheizkörper, Fußbodenheizung und Heizkreisverteiler – verständlich erklärt.</p></div></div></section>'
+            '<section class="k-section"><div class="k-container"><div class="k-grid k-grid--3">' + listing + "</div></div></section></main>")
     write("ratgeber.html", page(head, foot, "Ratgeber – KONRAD Heiztechnik",
                                 "Ratgeber zu Plattenheizkörpern, Fußbodenheizung und Heizkreisverteilern von KONRAD.",
                                 "ratgeber.html", body).replace('content="article"', 'content="website"'))
@@ -155,18 +158,18 @@ def main():
     idx = read("index.html")
     box = ""
     if posts:
-        box = ('<section id="ratgeber" style="background: #ffffff"><div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 32px">'
-               '<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px">'
-               '<h2 style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 800">Aus dem Ratgeber</h2>'
-               '<a href="ratgeber.html" style="font-size: 17px; font-weight: 600">Alle Beiträge →</a></div>'
-               '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px">'
-               + "".join(card(p) for p in posts[:3]) + "</div></div></section>")
+        box = ('<section class="k-section k-section--tint" id="ratgeber"><div class="k-container">'
+               '<div class="k-head reveal" style="max-width:none;flex-direction:row;justify-content:space-between;align-items:flex-end;flex-wrap:wrap">'
+               '<div style="display:flex;flex-direction:column;gap:14px"><p class="k-eyebrow">Ratgeber</p><h2 class="k-h2">Wissen, das wärmt.</h2></div>'
+               '<a class="k-link" href="/ratgeber.html">Alle Beiträge</a></div>'
+               '<div class="k-grid k-grid--3">' + "".join(card(p) for p in posts[:3]) + "</div></div></section>")
     idx = re.sub(r"<!--RATGEBER-START-->.*?<!--RATGEBER-END-->",
                  lambda m: "<!--RATGEBER-START-->" + box + "<!--RATGEBER-END-->", idx, count=1, flags=re.S)
     write("index.html", idx)
 
     today = datetime.date.today().isoformat()
-    urls = [("", today), ("ratgeber.html", posts[0]["date"] if posts else today), ("datenschutz.html", None)]
+    urls = [("", today), ("produkte.html", today), ("ratgeber.html", posts[0]["date"] if posts else today),
+            ("ueber-konrad.html", None), ("kontakt.html", None), ("impressum.html", None), ("datenschutz.html", None)]
     urls += [(u, None) for u in PRODUCT_PAGES]
     urls += [(p["url"], p["date"]) for p in posts]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
@@ -175,6 +178,9 @@ def main():
     sm.append("</urlset>")
     write("sitemap.xml", "\n".join(sm) + "\n")
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n")
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import shell as shell_mod
+    shell_mod.apply_all()
     print(f"OK: {len(posts)} Beiträge gebaut")
 
 
