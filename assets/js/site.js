@@ -45,6 +45,17 @@
     }, { threshold: 0.6 }).observe(el);
   });
 
+  // Text kopieren
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.querySelector(btn.getAttribute('data-copy')); if (!el) return;
+      var txt = el.innerText, label = btn.textContent;
+      function done() { btn.textContent = 'Kopiert ✓'; setTimeout(function () { btn.textContent = label; }, 1800); }
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, function () {});
+      else { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); done(); }
+    });
+  });
+
   // Scroll-Fortschritt für Sticky-Szenen
   var scenes = document.querySelectorAll('[data-scene]');
   function sceneProgress() {

@@ -51,7 +51,7 @@ function convector(mat) {
   return inst;
 }
 
-export function mountRadiator(canvas, getProgress) {
+export function mountRadiator(canvas, getProgress, opts = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -106,15 +106,18 @@ export function mountRadiator(canvas, getProgress) {
 
 
   let cur = getProgress();
-  function layout(p) {
-    const ex = ease(seg(p, 0.22, 0.5)) * (1 - ease(seg(p, 0.86, 1)));   // Explosion
-    const t33 = ease(seg(p, 0.55, 0.72));                                // Typ 33 einblenden
+  function stateFromProgress(p) {
+    const ex = ease(seg(p, 0.22, 0.5)) * (1 - ease(seg(p, 0.86, 1)));
+    const t33 = ease(seg(p, 0.55, 0.72));
+    const ry = lerp(-0.45, -1.05, ease(seg(p, 0, 0.3))) + lerp(0, 0.75, ease(seg(p, 0.75, 1)));
+    const rx = lerp(0.08, 0.32, ease(seg(p, 0.15, 0.45))) * (1 - ease(seg(p, 0.8, 1)));
+    return { ex, t33, ry, rx, dist: 2.6 + ex * 0.75 + t33 * 0.15 };
+  }
+  function apply(s) {
+    const { ex, t33 } = s;
     const depth = lerp(0.105, 0.16, t33);
     const gap = ex * 0.11;
-    // Reihenfolge von vorne nach hinten
-    const layers = t33 > 0
-      ? [front, cv1, third, cv2, cv3, back]
-      : [front, cv1, cv2, back];
+    const layers = t33 > 0 ? [front, cv1, third, cv2, cv3, back] : [front, cv1, cv2, back];
     const zs = t33 > 0
       ? [depth / 2, depth / 2 - 0.028, 0, -0.012, -depth / 2 + 0.028, -depth / 2]
       : [depth / 2 - 0.005, 0.016, -0.016, -depth / 2 + 0.005];
@@ -122,17 +125,35 @@ export function mountRadiator(canvas, getProgress) {
     if (t33 === 0) { third.position.z = 0; cv3.position.z = -0.03; }
     glowMat.opacity = t33; cv3.material.opacity = t33;
     third.visible = cv3.visible = t33 > 0.01;
-    const cover = 1 - ex;
     top.position.set(0, H / 2 + 0.003 + ex * 0.18, 0); top.scale.set(1, 1, depth / 0.1);
     sideL.position.set(-L / 2 - 0.002 - ex * 0.12, 0, 0); sideR.position.set(L / 2 + 0.002 + ex * 0.12, 0, 0);
     sideL.scale.z = sideR.scale.z = depth / 0.1;
-    [top, sideL, sideR].forEach(o => o.visible = cover > 0.02 || true);
-    // Drehung des ganzen Heizkörpers
-    const ry = lerp(-0.45, -1.05, ease(seg(p, 0, 0.3))) + lerp(0, 0.75, ease(seg(p, 0.75, 1)));
-    const rx = lerp(0.08, 0.32, ease(seg(p, 0.15, 0.45))) * (1 - ease(seg(p, 0.8, 1)));
-    rad.rotation.set(rx, ry, 0);
-    const dist = 2.6 + ex * 0.75 + t33 * 0.15;
-    camera.position.set(0, 0.12, dist); camera.lookAt(0, 0, 0);
+    rad.rotation.set(s.rx, s.ry, 0);
+    camera.position.set(0, 0.12, s.dist); camera.lookAt(0, 0, 0);
+  }
+  // Viewer-Modus (Produktseiten): fester Typ, Drehen per Maus/Finger, Explosion per Schalter
+  const viewer = opts.type ? { t33: opts.type === 33 ? 1 : 0, ry: -0.6, rx: 0.12, ex: 0, exT: 0 } : null;
+  if (viewer) {
+    let down = false, px = 0, py = 0;
+    canvas.style.touchAction = 'pan-y';
+    canvas.addEventListener('pointerdown', (e) => { down = true; px = e.clientX; py = e.clientY; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      viewer.ry += (e.clientX - px) * 0.008; viewer.rx = clamp(viewer.rx + (e.clientY - py) * 0.004, -0.4, 0.7);
+      px = e.clientX; py = e.clientY;
+    });
+    canvas.addEventListener('pointerup', () => { down = false; });
+    const btn = opts.explodeButton;
+    if (btn) btn.addEventListener('click', () => {
+      viewer.exT = viewer.exT ? 0 : 1;
+      btn.setAttribute('aria-pressed', viewer.exT ? 'true' : 'false');
+      btn.textContent = viewer.exT ? 'Zusammensetzen' : 'Aufbau zeigen';
+    });
+  }
+  function layout(p) {
+    if (!viewer) return apply(stateFromProgress(p));
+    viewer.ex = lerp(viewer.ex, viewer.exT, 0.08);
+    apply({ ex: viewer.ex, t33: viewer.t33, ry: viewer.ry, rx: viewer.rx, dist: 2.15 + viewer.ex * 0.6 + viewer.t33 * 0.1 });
   }
 
   function resize() {
@@ -156,6 +177,7 @@ export function mountRadiator(canvas, getProgress) {
     layout(cur);
     // leichtes "Atmen" im Ruhezustand
     if (!reduce) rad.position.y = Math.sin((now - t0) / 1600) * 0.006;
+    if (viewer && !reduce) viewer.ry += 0.0012;
     renderer.render(scene, camera);
   }
   layout(cur); renderer.render(scene, camera);

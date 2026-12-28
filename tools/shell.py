@@ -6,7 +6,7 @@ import glob, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROOT, "tools", "partials")
-CSS = '<link rel="stylesheet" href="/assets/site.css?v=3">'
+CSS = '<link rel="stylesheet" href="/assets/site.css?v=4">'
 
 
 def _read(p):
@@ -29,7 +29,7 @@ def apply(t, active=None):
     t = re.sub(r'<footer\b.*?</footer>', lambda m: footer, t, count=1, flags=re.S)
     # gemeinsames Script
     t = re.sub(r'<script src="/assets/js/site\.js[^"]*" defer></script>\s*', '', t)
-    t = t.replace("</body>", '<script src="/assets/js/site.js?v=3" defer></script>\n</body>', 1)
+    t = t.replace("</body>", '<script src="/assets/js/site.js?v=4" defer></script>\n</body>', 1)
     # Sprungziel
     if 'id="inhalt"' not in t:
         t = re.sub(r'<main\b', '<main id="inhalt"', t, count=1)
