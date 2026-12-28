@@ -13,6 +13,9 @@ import glob, html, json, os, re, sys, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://www.konradgruppe.com/"
+# Feste Produktseiten (werden nicht gebaut, nur in die Sitemap aufgenommen)
+PRODUCT_PAGES = ["plattenheizkoerper-typ-22.html", "plattenheizkoerper-typ-33.html",
+                 "fussbodenheizungsrohr-pe-rt.html", "heizkreisverteiler-edelstahl.html"]
 MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
           "August", "September", "Oktober", "November", "Dezember"]
 
@@ -67,7 +70,7 @@ def shell():
     return head, foot
 
 
-def page(head, foot, title, desc, path, main, extra_head=""):
+def page(head, foot, title, desc, path, main, extra_head="", image="assets/hero.jpg"):
     h = re.sub(r"<title>.*?</title>", f"<title>{html.escape(title)}</title>", head, count=1, flags=re.S)
     h = re.sub(r'<meta name="description" content="[^"]*">',
                f'<meta name="description" content="{html.escape(desc, quote=True)}">', h, count=1)
@@ -75,7 +78,8 @@ def page(head, foot, title, desc, path, main, extra_head=""):
                f'<link rel="canonical" href="{BASE}{path}">', h, count=1)
     og = (f'<meta property="og:title" content="{html.escape(title, quote=True)}">\n'
           f'<meta property="og:description" content="{html.escape(desc, quote=True)}">\n'
-          f'<meta property="og:url" content="{BASE}{path}">\n<meta property="og:type" content="article">\n')
+          f'<meta property="og:url" content="{BASE}{path}">\n<meta property="og:type" content="article">\n'
+          f'<meta property="og:image" content="{BASE}{image}">\n')
     h = h.replace("</head>", og + extra_head + "</head>", 1)
     return h + main + "\n\n" + foot
 
@@ -118,24 +122,24 @@ def main():
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": p["title"],
               "description": p["description"], "datePublished": p["date"], "dateModified": p["date"],
               "inLanguage": "de", "image": BASE + p["image"], "mainEntityOfPage": BASE + p["url"],
-              "author": {"@type": "Organization", "name": "KONRAD"},
+              "author": {"@type": "Organization", "name": "KONRAD", "url": BASE},
               "publisher": {"@type": "Organization", "name": "Penza Trading GmbH",
                             "logo": {"@type": "ImageObject", "url": BASE + "assets/logo.png"}}}
         extra = ARTICLE_CSS + '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + "</script>\n"
         body = (f'<main style="max-width: 820px; margin: 0 auto; padding: 56px 24px 96px; display: flex; flex-direction: column; gap: 28px">'
-                f'<nav aria-label="Brotkrumen" style="font-size: 15px"><a href="index.html">Start</a> › <a href="ratgeber.html">Ratgeber</a></nav>'
+                f'<nav aria-label="Brotkrumen" style="font-size: 15px"><a href="/">Start</a> › <a href="ratgeber.html">Ratgeber</a></nav>'
                 f'<article class="post" style="display: flex; flex-direction: column">'
                 f'<p style="margin: 0; font-size: 15px; color: #5b6773">{de_date(p["date"])}</p>'
                 f'<h1 style="margin: 8px 0 0; font-size: 44px; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em">{html.escape(p["title"])}</h1>'
                 f'<p style="margin: 18px 0 0; font-size: 20px; line-height: 1.55; color: #3d4852">{html.escape(p["description"])}</p>'
-                f'<img src="{p["image"]}" alt="" style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-top: 28px">'
+                f'<img src="{p["image"]}" alt="{html.escape(p.get("alt") or p["title"], quote=True)}" style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-top: 28px">'
                 f'{p["body"]}</article>'
                 f'<aside style="background: #f3f6f9; border-radius: 10px; padding: 28px; display: flex; flex-direction: column; gap: 10px">'
                 f'<strong style="font-size: 20px">KONRAD kaufen</strong>'
                 f'<span style="font-size: 17px; line-height: 1.6; color: #3d4852">KONRAD-Produkte erhalten Sie bei unseren Fachhändlern. '
-                f'<a href="index.html#haendler">Zu den Händlern</a> · Fragen? <a href="index.html#kontakt">Kontakt aufnehmen</a></span></aside>'
+                f'<a href="/#haendler">Zu den Händlern</a> · Fragen? <a href="/#kontakt">Kontakt aufnehmen</a></span></aside>'
                 f'{more}</main>')
-        write(p["url"], page(head, foot, p["title"] + " | KONRAD Ratgeber", p["description"], p["url"], body, extra))
+        write(p["url"], page(head, foot, p["title"] + " | KONRAD Ratgeber", p["description"], p["url"], body, extra, p["image"]))
 
     listing = "".join(card(p) for p in posts) or '<p style="font-size: 18px; color: #3d4852">Bald finden Sie hier unsere ersten Beiträge.</p>'
     body = ('<main style="max-width: 1200px; margin: 0 auto; padding: 72px 24px 96px; display: flex; flex-direction: column; gap: 36px">'
@@ -162,6 +166,7 @@ def main():
 
     today = datetime.date.today().isoformat()
     urls = [("", today), ("ratgeber.html", posts[0]["date"] if posts else today), ("datenschutz.html", None)]
+    urls += [(u, None) for u in PRODUCT_PAGES]
     urls += [(p["url"], p["date"]) for p in posts]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, d in urls:
