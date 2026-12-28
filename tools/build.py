@@ -15,7 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://www.konradgruppe.com/"
 # Feste Produktseiten (werden nicht gebaut, nur in die Sitemap aufgenommen)
 PRODUCT_PAGES = ["plattenheizkoerper-typ-22.html", "plattenheizkoerper-typ-33.html",
-                 "fussbodenheizungsrohr-pe-rt.html", "heizkreisverteiler-edelstahl.html"]
+                 "fussbodenheizungsrohr-pe-rt.html", "heizkreisverteiler-edelstahl.html",
+                 "heizkoerper-rechner.html"]
 MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
           "August", "September", "Oktober", "November", "Dezember"]
 
