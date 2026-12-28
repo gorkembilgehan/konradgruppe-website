@@ -55,7 +55,6 @@ html{scroll-behavior:smooth}
 <nav aria-label="Hauptnavigation" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 16px; font-weight: 500">
 <a href="/#produkte" style="color: #141a1f; text-decoration: none; padding: 12px 0">Produkte</a>
 <a href="/#qualitaet" style="color: #141a1f; text-decoration: none; padding: 12px 0">Qualität</a>
-<a href="/#haendler" style="color: #141a1f; text-decoration: none; padding: 12px 0">Händler</a>
 <a href="ratgeber.html" style="color: #141a1f; text-decoration: none; padding: 12px 0">Ratgeber</a>
 <a href="/#kontakt" style="color: #141a1f; text-decoration: none; padding: 12px 0">Kontakt</a>
 </nav>
@@ -82,7 +81,7 @@ html{scroll-behavior:smooth}
 <p>Eine Wärmepumpe arbeitet mit niedriger Vorlauftemperatur. Ein Heizkörper gibt dann deutlich weniger Wärme ab als bei der Normangabe nach EN 442 (75/65/20 °C). Deshalb wählt man größere Heizkörper oder einen Typ 33.</p>
 <h3>Ersetzt der Rechner eine Heizlastberechnung?</h3>
 <p>Nein. Der Rechner liefert eine Orientierung mit Faustwerten. Für Neubau, Sanierung oder den Umstieg auf eine Wärmepumpe sollte ein Fachbetrieb die Heizlast berechnen.</p>
-</article><aside style="background: #f3f6f9; border-radius: 10px; padding: 28px; display: flex; flex-direction: column; gap: 10px"><strong style="font-size: 20px">Wo Sie KONRAD kaufen</strong><span style="font-size: 17px; line-height: 1.6; color: #3d4852">KONRAD-Produkte erhalten Sie bei unseren Fachhändlern: <a href="https://xxl-heizung.de">XXL Heizung</a> (Onlineshop und Abholung in Schwelm) und <a href="https://www.heizberg.de">HEIZBERG</a> (Onlineshop, Versand in ganz Deutschland). Fragen zu Größe oder Technik? <a href="mailto:info@konradgruppe.com">info@konradgruppe.com</a></span></aside></main>
+</article><aside style="background: #f3f6f9; border-radius: 10px; padding: 28px; display: flex; flex-direction: column; gap: 10px"><strong style="font-size: 20px">Fragen zu KONRAD?</strong><span style="font-size: 17px; line-height: 1.6; color: #3d4852">Zu Größe, Technik oder Bezug beraten wir Sie gern: <a href="mailto:info@konradgruppe.com">info@konradgruppe.com</a></span></aside></main>
 
 <footer style="background: #141a1f; color: #c3ccd5">
 <div style="max-width: 1200px; margin: 0 auto; padding: 56px 24px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between">
@@ -127,7 +126,7 @@ function calc(){
  else{
   h+='<h3 style="margin:20px 0 0;font-size:20px">Passende KONRAD Heizkörper</h3><div style="overflow-x:auto"><table><thead><tr><th>Typ</th><th>Bauhöhe × Baulänge</th><th>Normleistung (EN 442)</th>'+(sys<1?'<th>Leistung bei Ihrer Vorlauftemperatur</th>':'')+'</tr></thead><tbody>';
   tips.slice(0,6).forEach(function(r){h+='<tr><td><a href="plattenheizkoerper-typ-'+r[0]+'.html">Typ '+r[0]+'</a></td><td>'+r[1]+' × '+nf.format(r[2])+' mm</td><td>'+nf.format(r[3])+' W</td>'+(sys<1?'<td>ca. '+nf.format(Math.round(r[3]*sys/10)*10)+' W</td>':'')+'</tr>';});
-  h+='</tbody></table></div><p style="font-size:15px;color:#5b6773">Sortiert nach der kürzesten Baulänge. Erhältlich bei <a href="https://xxl-heizung.de">XXL Heizung</a> und <a href="https://www.heizberg.de">HEIZBERG</a>.</p>';
+  h+='</tbody></table></div><p style="font-size:15px;color:#5b6773">Sortiert nach der kürzesten Baulänge.</p>';
  }
  out.innerHTML=h;
 }

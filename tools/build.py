@@ -136,9 +136,9 @@ def main():
                 f'<img src="{p["image"]}" alt="{html.escape(p.get("alt") or p["title"], quote=True)}" style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-top: 28px">'
                 f'{p["body"]}</article>'
                 f'<aside style="background: #f3f6f9; border-radius: 10px; padding: 28px; display: flex; flex-direction: column; gap: 10px">'
-                f'<strong style="font-size: 20px">KONRAD kaufen</strong>'
-                f'<span style="font-size: 17px; line-height: 1.6; color: #3d4852">KONRAD-Produkte erhalten Sie bei unseren Fachhändlern. '
-                f'<a href="/#haendler">Zu den Händlern</a> · Fragen? <a href="/#kontakt">Kontakt aufnehmen</a></span></aside>'
+                f'<strong style="font-size: 20px">Fragen zu KONRAD?</strong>'
+                f'<span style="font-size: 17px; line-height: 1.6; color: #3d4852">Zu Größe, Technik oder Bezug beraten wir Sie gern: '
+                f'<a href="mailto:info@konradgruppe.com">info@konradgruppe.com</a></span></aside>'
                 f'{more}</main>')
         write(p["url"], page(head, foot, p["title"] + " | KONRAD Ratgeber", p["description"], p["url"], body, extra, p["image"]))
 
