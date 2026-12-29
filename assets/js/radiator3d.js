@@ -7,7 +7,7 @@ import { RoomEnvironment } from './RoomEnvironment.js';
 
 const L = 1.2, H = 0.6;            // Baulänge / Bauhöhe in Metern (Modell 600 × 1200)
 const PITCH = 0.0333;              // Kanalabstand der Platte (33,3 mm)
-const PT = 0.009;                  // halbe Plattenstärke
+const PT = 0.0105;                  // halbe Plattenstärke
 const HB = 0.032;                  // Höhe der Sammelkanäle oben/unten
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -18,13 +18,13 @@ const lerp = (a, b, t) => a + (b - a) * t;
 // Heizplatte: zwei gepresste Bleche mit senkrechten Wasserkanälen + Sammelkanäle
 function panel(mat) {
   const g = new THREE.Group();
-  const n = Math.floor(L / PITCH), off = (L - n * PITCH) / 2, bw = PITCH * 0.84, land = 0.0018;
+  const n = Math.floor(L / PITCH), off = (L - n * PITCH) / 2, bw = PITCH * 0.86, land = 0.0012;
   const front = [[-L / 2, land]];
   for (let i = 0; i < n; i++) {
     const x0 = -L / 2 + off + i * PITCH + (PITCH - bw) / 2;
     for (let k = 0; k <= 12; k++) {
       const t = k / 12;
-      front.push([x0 + t * bw, land + (PT - land) * Math.pow(Math.sin(Math.PI * t), 0.38)]);
+      front.push([x0 + t * bw, land + (PT - land) * Math.pow(Math.sin(Math.PI * t), 0.3)]);
     }
   }
   front.push([L / 2, land]);
@@ -113,17 +113,18 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.38;
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 20);
 
   const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(-2.2, 1.6, 1.4);
-  const fill = new THREE.DirectionalLight(0xffffff, 0.6); fill.position.set(1.5, 0.5, 2); scene.add(fill); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.45); fill.position.set(1.5, 0.5, 2); scene.add(fill);
+  const graze = new THREE.DirectionalLight(0xffffff, 2.4); graze.position.set(-3, 0.9, 0.55); scene.add(graze); scene.add(key);
   const rim = new THREE.DirectionalLight(0x4aa8ff, 2.2); rim.position.set(-2.5, 1, -2); scene.add(rim);
   const warm = new THREE.PointLight(0xf7a02d, 1.4, 4); warm.position.set(0.9, -0.5, 1.2); scene.add(warm);
 
   const white = new THREE.MeshPhysicalMaterial({ color: 0xeceeea, roughness: 0.4, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.35 });
-  const finMat = new THREE.MeshStandardMaterial({ color: 0x6b7075, roughness: 0.42, metalness: 0.75, side: THREE.DoubleSide });
+  const finMat = new THREE.MeshStandardMaterial({ color: 0x5a5f63, roughness: 0.5, metalness: 0.7, side: THREE.DoubleSide });
   const dark = new THREE.MeshStandardMaterial({ color: 0x2b3238, roughness: 0.6, metalness: 0.3 });
   const grey = new THREE.MeshStandardMaterial({ color: 0x9da3a6, roughness: 0.35, metalness: 0.4 });
   const chrome = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.12, metalness: 1 });
