@@ -18,13 +18,13 @@ const lerp = (a, b, t) => a + (b - a) * t;
 // Heizplatte: zwei gepresste Bleche mit senkrechten Wasserkanälen + Sammelkanäle
 function panel(mat) {
   const g = new THREE.Group();
-  const n = Math.floor(L / PITCH), off = (L - n * PITCH) / 2, bw = PITCH * 0.8, land = 0.0028;
+  const n = Math.floor(L / PITCH), off = (L - n * PITCH) / 2, bw = PITCH * 0.84, land = 0.0018;
   const front = [[-L / 2, land]];
   for (let i = 0; i < n; i++) {
     const x0 = -L / 2 + off + i * PITCH + (PITCH - bw) / 2;
     for (let k = 0; k <= 12; k++) {
       const t = k / 12;
-      front.push([x0 + t * bw, land + (PT - land) * Math.pow(Math.sin(Math.PI * t), 0.6)]);
+      front.push([x0 + t * bw, land + (PT - land) * Math.pow(Math.sin(Math.PI * t), 0.38)]);
     }
   }
   front.push([L / 2, land]);
@@ -37,7 +37,7 @@ function panel(mat) {
   g.add(new THREE.Mesh(cg, mat));
   // Sammelkanäle
   const hs = new THREE.Shape(); const pts = [];
-  for (let k = 0; k <= 20; k++) { const t = k / 20; pts.push([(PT + 0.0008) * Math.pow(Math.sin(Math.PI * t), 0.45) + 0.0015, t * HB]); }
+  for (let k = 0; k <= 20; k++) { const t = k / 20; pts.push([land + (PT - land) * Math.pow(Math.sin(Math.PI * t), 0.18), t * HB]); }
   pts.forEach(([z, y], i) => i ? hs.lineTo(z, y) : hs.moveTo(z, y));
   for (let i = pts.length - 1; i >= 0; i--) hs.lineTo(-pts[i][0], pts[i][1]);
   const hg = new THREE.ExtrudeGeometry(hs, { depth: L, bevelEnabled: false });
@@ -145,8 +145,8 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
   // Stopfen (graue Ringe) an den Seitenblenden
   const plug = () => {
     const p = new THREE.Group();
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0105, 0.0026, 10, 32), grey); ring.rotation.y = Math.PI / 2;
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.0095, 0.0095, 0.004, 28), white); cap.rotation.z = Math.PI / 2;
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.0115, 0.0115, 0.0012, 32), grey); ring.rotation.z = Math.PI / 2;
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.0018, 28), white); cap.rotation.z = Math.PI / 2;
     p.add(ring, cap); rad.add(p); return p;
   };
   const plugs = [ { o: plug(), side: -1, y: H / 2 - 0.03 }, { o: plug(), side: -1, y: -H / 2 + 0.03 }, { o: plug(), side: 1, y: -H / 2 + 0.03 } ];
@@ -242,7 +242,7 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
     sideL.position.set(-sx, 0, 0); sideR.position.set(sx, 0, 0);
     sideL.scale.z = sideR.scale.z = depth / D22;
     const pz = front.position.z;
-    for (const p of plugs) p.o.position.set(p.side * (sx + 0.0025), p.y, pz);
+    for (const p of plugs) { p.o.position.set(p.side * (sx + 0.0006), p.y, pz); p.o.visible = ex < 0.15; }
     valve.position.set(sx + 0.0025, H / 2 - 0.03, pz);
     pipes.visible = ex < 0.25; pipes.position.z = bz + 0.012;
     rad.rotation.set(s.rx, s.ry, 0);
