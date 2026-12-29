@@ -210,6 +210,11 @@ html:not(.js) .k-step:first-child{opacity:1;transform:none}
 .post th{background:var(--k-bg);font-weight:600}
 .k-main{max-width:860px;margin:0 auto;padding:72px 24px 112px;display:flex;flex-direction:column;gap:28px}
 
+/* 3D-Beschriftungen */
+.k-3dlabel{position:absolute;left:0;top:0;z-index:3;pointer-events:none;opacity:0;white-space:nowrap;font-size:13px;font-weight:600;letter-spacing:.02em;color:#fff;background:rgba(11,14,18,.72);border:1px solid rgba(92,200,255,.45);border-radius:999px;padding:6px 12px;margin:-14px 0 0 -10px;backdrop-filter:blur(6px);transition:opacity .25s}
+.k-3dlabel::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--k-cyan);margin-right:8px;vertical-align:middle}
+@media (max-width:880px){.k-3dlabel{font-size:11px;padding:4px 9px}}
+
 /* 3D-Viewer */
 .k-viewer{position:relative;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:radial-gradient(600px 400px at 60% 40%,rgba(21,135,199,.35),transparent 70%),#0e1318;border:1px solid var(--k-line-dark)}
 .k-viewer__fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important}

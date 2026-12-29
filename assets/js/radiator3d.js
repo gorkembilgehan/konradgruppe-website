@@ -93,30 +93,66 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
   const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.004, H, 0.1), white);
   const sideR = sideL.clone(); rad.add(sideL, sideR);
   const valve = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.06, 24), chrome);
-  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.05, 32), white);
-  head.rotation.z = Math.PI / 2; head.position.set(0.04, 0.02, 0);
-  valve.add(body, head); valve.position.set(L / 2 - 0.03, H / 2 + 0.02, 0); rad.add(valve);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 24), chrome);
+  neck.rotation.z = Math.PI / 2; neck.position.set(0.015, 0, 0);
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, 0.07, 36), white);
+  head.rotation.z = Math.PI / 2; head.position.set(0.065, 0, 0);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.0025, 8, 36), dark);
+  ring.rotation.y = Math.PI / 2; ring.position.set(0.035, 0, 0);
+  valve.add(neck, head, ring); valve.position.set(L / 2 + 0.004, H / 2 - 0.045, 0.01); rad.add(valve);
   const pipes = new THREE.Group();
-  for (const x of [L / 2 - 0.06, L / 2 - 0.11]) {
-    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.14, 16), chrome);
-    p.position.set(x, -H / 2 - 0.07, -0.01); pipes.add(p);
+  for (const x of [L / 2 - 0.035, L / 2 - 0.085]) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.2, 16), chrome);
+    p.position.set(x, -H / 2 - 0.1, -0.005); pipes.add(p);
+    const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.018, 6), chrome);
+    nut.position.set(x, -H / 2 - 0.012, -0.005); pipes.add(nut);
   }
   rad.add(pipes);
+
+  // weicher Kontaktschatten
+  const shc = document.createElement('canvas'); shc.width = shc.height = 128;
+  const g2 = shc.getContext('2d'); const gr = g2.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 128, 128);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shc), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -H / 2 - 0.2; rad.add(shadow);
+
+  // Beschriftungen (HTML) für die Explosionsansicht
+  const host = opts.labelHost || canvas.parentElement;
+  const mkLabel = (txt) => { const d = document.createElement('span'); d.className = 'k-3dlabel'; d.textContent = txt; host.appendChild(d); return d; };
+  const labels = opts.labels === false ? [] : [
+    { el: mkLabel('Heizplatte vorne'), obj: front, off: [-L / 2 + 0.08, H / 2 - 0.06, 0] },
+    { el: mkLabel('Konvektorblech'), obj: cv1, off: [-L / 2 + 0.2, -H / 2 + 0.1, 0] },
+    { el: mkLabel('Heizplatte hinten'), obj: back, off: [L / 2 - 0.2, H / 2 - 0.06, 0] },
+    { el: mkLabel('Abdeckgitter'), obj: top, off: [0, 0.01, 0] },
+    { el: mkLabel('3. Heizebene · Typ 33'), obj: third, off: [-L / 2 + 0.1, -H / 2 + 0.06, 0], t33: true },
+  ];
+  const _v = new THREE.Vector3();
+  function placeLabels(s) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    for (const lb of labels) {
+      const vis = lb.t33 ? Math.min(s.ex, s.t33) : s.ex * (lb.obj === top ? 1 : 1);
+      lb.obj.updateMatrixWorld();
+      _v.set(...lb.off); lb.obj.localToWorld(_v); _v.project(camera);
+      const x = (_v.x * 0.5 + 0.5) * w, y = (-_v.y * 0.5 + 0.5) * h;
+      lb.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      lb.el.style.opacity = vis > 0.6 ? ((vis - 0.6) / 0.4).toFixed(2) : 0;
+    }
+  }
 
 
   let cur = getProgress();
   function stateFromProgress(p) {
-    const ex = ease(seg(p, 0.22, 0.5)) * (1 - ease(seg(p, 0.86, 1)));
-    const t33 = ease(seg(p, 0.55, 0.72));
-    const ry = lerp(-0.45, -1.05, ease(seg(p, 0, 0.3))) + lerp(0, 0.75, ease(seg(p, 0.75, 1)));
-    const rx = lerp(0.08, 0.32, ease(seg(p, 0.15, 0.45))) * (1 - ease(seg(p, 0.8, 1)));
-    return { ex, t33, ry, rx, dist: 2.6 + ex * 0.75 + t33 * 0.15 };
+    // 0–0.2 Einführung · 0.22–0.42 Explosion Typ 22 · 0.5–0.62 dritte Ebene · 0.68–0.8 zusammensetzen
+    const ex = ease(seg(p, 0.22, 0.42)) * (1 - ease(seg(p, 0.68, 0.8)));
+    const t33 = ease(seg(p, 0.5, 0.62));
+    const ry = lerp(-0.4, -0.95, ease(seg(p, 0, 0.3))) + lerp(0, 0.55, ease(seg(p, 0.72, 0.95)));
+    const rx = lerp(0.06, 0.26, ease(seg(p, 0.15, 0.4))) * (1 - ease(seg(p, 0.7, 0.9)));
+    return { ex, t33, ry, rx, dist: 2.55 + ex * 0.55 + t33 * 0.12 };
   }
   function apply(s) {
     const { ex, t33 } = s;
     const depth = lerp(0.105, 0.16, t33);
-    const gap = ex * 0.11;
+    const gap = ex * 0.085;
     const layers = t33 > 0 ? [front, cv1, third, cv2, cv3, back] : [front, cv1, cv2, back];
     const zs = t33 > 0
       ? [depth / 2, depth / 2 - 0.028, 0, -0.012, -depth / 2 + 0.028, -depth / 2]
@@ -125,11 +161,14 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
     if (t33 === 0) { third.position.z = 0; cv3.position.z = -0.03; }
     glowMat.opacity = t33; cv3.material.opacity = t33;
     third.visible = cv3.visible = t33 > 0.01;
-    top.position.set(0, H / 2 + 0.003 + ex * 0.18, 0); top.scale.set(1, 1, depth / 0.1);
-    sideL.position.set(-L / 2 - 0.002 - ex * 0.12, 0, 0); sideR.position.set(L / 2 + 0.002 + ex * 0.12, 0, 0);
+    top.position.set(0, H / 2 + 0.003 + ex * 0.09, 0); top.scale.set(1, 1, depth / 0.1);
+    valve.position.x = L / 2 + 0.004 + ex * 0.07; valve.position.z = depth / 2 - 0.042;
+    pipes.visible = ex < 0.25; pipes.position.z = -depth / 2 + 0.05 - 0.0025;
+    sideL.position.set(-L / 2 - 0.002 - ex * 0.06, 0, 0); sideR.position.set(L / 2 + 0.002 + ex * 0.06, 0, 0);
     sideL.scale.z = sideR.scale.z = depth / 0.1;
     rad.rotation.set(s.rx, s.ry, 0);
     camera.position.set(0, 0.12, s.dist); camera.lookAt(0, 0, 0);
+    placeLabels(s);
   }
   // Viewer-Modus (Produktseiten): fester Typ, Drehen per Maus/Finger, Explosion per Schalter
   const viewer = opts.type ? { t33: opts.type === 33 ? 1 : 0, ry: -0.6, rx: 0.12, ex: 0, exT: 0 } : null;
