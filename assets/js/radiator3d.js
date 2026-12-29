@@ -216,7 +216,7 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
     // 0–0.2 Einführung · 0.22–0.42 Explosion Typ 22 · 0.5–0.62 dritte Ebene · 0.68–0.8 zusammensetzen
     const ex = ease(seg(p, 0.22, 0.42)) * (1 - ease(seg(p, 0.68, 0.8)));
     const t33 = ease(seg(p, 0.48, 0.62));
-    const ry = lerp(-0.5, -0.95, ease(seg(p, 0, 0.3))) + lerp(0, 0.55, ease(seg(p, 0.72, 0.95)));
+    const ry = lerp(-0.5, -0.95, ease(seg(p, 0, 0.3))) + lerp(0, 0.35, ease(seg(p, 0.72, 0.95)));
     const rx = lerp(0.2, 0.34, ease(seg(p, 0.15, 0.4))) - 0.12 * ease(seg(p, 0.7, 0.9));
     const hl = 0.35 * seg(p, 0.6, 0.64) * (1 - seg(p, 0.66, 0.74));
     return { ex, t33, ry, rx, hl, dist: 2.55 + ex * 0.6 + t33 * 0.15 };
@@ -258,7 +258,11 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
     valve.position.set(L / 2 + 0.0012 + ex * 0.07, H / 2 - 0.03, pz);
     pipes.visible = ex < 0.25; pipes.position.z = bz + 0.012;
     rad.rotation.set(s.rx, s.ry, 0);
-    camera.position.set(0, 0.12, s.dist); camera.lookAt(0, 0, 0);
+    // Abstand so wählen, dass der Heizkörper immer ganz ins Bild passt
+    const hf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+    const vf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const dist = Math.max(s.dist, (0.64 + s.ex * 0.1) / hf, 0.56 / vf);
+    camera.position.set(0, 0.12, dist); camera.lookAt(0, 0, 0);
     placeLabels(s);
   }
   // Viewer-Modus (Produktseiten): fester Typ, Drehen per Maus/Finger, Explosion per Schalter

@@ -6,7 +6,7 @@ import glob, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROOT, "tools", "partials")
-CSS = '<link rel="stylesheet" href="/assets/site.css?v=5">'
+CSS = '<link rel="stylesheet" href="/assets/site.css?v=6">'
 
 
 def _read(p):

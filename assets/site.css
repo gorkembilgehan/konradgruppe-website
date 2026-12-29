@@ -157,7 +157,7 @@ a.k-tile:hover{color:#fff}
 .k-step .k-lead{color:var(--k-on-dark-2)}
 .k-scene__bar{position:absolute;left:24px;bottom:40px;width:180px;height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;z-index:2}
 .k-scene__bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--k-cyan),var(--k-orange));transform-origin:left;transform:scaleX(var(--p,0))}
-.k-scene__canvas-wrap{position:absolute;top:0;bottom:0;left:34%;right:-6%}
+.k-scene__canvas-wrap{position:absolute;top:0;bottom:0;left:42%;right:0}
 html:not(.js) .k-step:first-child{opacity:1;transform:none}
 
 /* ---------- Split ---------- */
