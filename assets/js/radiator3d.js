@@ -248,7 +248,7 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
     const sx = L / 2 + 0.0015 + ex * 0.06;
     sideL.position.set(-sx, 0, 0); sideR.position.set(sx, 0, 0);
     sideL.scale.z = sideR.scale.z = depth / D22;
-    logo.position.set(sx + 0.0024, 0.16, 0); logo.scale.setScalar(Math.min(0.1056, depth * 0.94));
+    logo.position.set(sx + 0.0024, 0.2, 0); logo.scale.setScalar(Math.min(0.1056, depth * 0.94));
     const pz = front.position.z;
     for (const p of plugs) { p.o.position.set(p.side * (sx + 0.0006), p.y, pz); p.o.visible = ex < 0.15; }
     valve.position.set(sx + 0.0025, H / 2 - 0.03, pz);
