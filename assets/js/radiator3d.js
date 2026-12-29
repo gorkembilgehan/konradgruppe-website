@@ -98,6 +98,10 @@ function sideCover(mat, depth) {
   const r = 0.007, w = depth / 2, h = H / 2 + 0.004, s = new THREE.Shape();
   s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.quadraticCurveTo(w, -h, w, -h + r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h);
   s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, -h + r); s.quadraticCurveTo(-w, -h, -w + r, -h);
+  // Langlöcher für Anschlüsse/Stopfen (oben und unten, an der Vorderplatte)
+  for (const y of [H / 2 - 0.03, -H / 2 + 0.03]) {
+    const hp = new THREE.Path(); hp.absellipse(-(0.1 / 2 - PT), y, 0.0085, 0.014, 0, Math.PI * 2, true); s.holes.push(hp);
+  }
   const geo = new THREE.ExtrudeGeometry(s, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0008, bevelSegments: 2, curveSegments: 6 });
   geo.rotateY(Math.PI / 2); geo.translate(-0.0015, 0, 0);
   return new THREE.Mesh(geo, mat);
@@ -128,8 +132,8 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
   const dark = new THREE.MeshStandardMaterial({ color: 0x2b3238, roughness: 0.6, metalness: 0.3 });
   const grey = new THREE.MeshStandardMaterial({ color: 0x9da3a6, roughness: 0.35, metalness: 0.4 });
   const chrome = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.12, metalness: 1 });
-  const glowMat = white.clone(); glowMat.transparent = true; glowMat.opacity = 0; glowMat.emissive = new THREE.Color(0x2aa8ff);
-  const glowFin = finMat.clone(); glowFin.transparent = true; glowFin.opacity = 0; glowFin.emissive = new THREE.Color(0x2aa8ff);
+  const glowMat = white.clone(); glowMat.transparent = true; glowMat.opacity = 0; glowMat.color.set(0x2f86e0); glowMat.emissive = new THREE.Color(0x2f86e0);
+  const glowFin = finMat.clone(); glowFin.transparent = true; glowFin.opacity = 0; glowFin.color.set(0xd8362b); glowFin.metalness = 0.2; glowFin.emissive = new THREE.Color(0xd8362b);
 
   const rad = new THREE.Group(); scene.add(rad);
 
@@ -239,7 +243,7 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
     const drop = 1 - ease(clamp(t33 * 1.25));
     third.position.y = cv3.position.y = drop * 0.75;
     glowMat.opacity = glowFin.opacity = clamp(t33 * 2);
-    const hl = Math.sin(Math.PI * clamp(t33)) * 0.55 + (s.hl || 0);
+    const hl = 0.18 + Math.sin(Math.PI * clamp(t33)) * 0.25 + (s.hl || 0);
     glowMat.emissiveIntensity = glowFin.emissiveIntensity = hl;
     third.visible = cv3.visible = t33 > 0.01;
     g22.visible = t33 <= 0.5; g33.visible = t33 > 0.5;
@@ -248,10 +252,10 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
     const sx = L / 2 + 0.0015 + ex * 0.06;
     sideL.position.set(-sx, 0, 0); sideR.position.set(sx, 0, 0);
     sideL.scale.z = sideR.scale.z = depth / D22;
-    logo.position.set(sx + 0.0024, 0.2, 0); logo.scale.setScalar(Math.min(0.1056, depth * 0.94));
+    logo.position.set(sx + 0.0024, 0.175, 0); logo.scale.setScalar(Math.min(0.1056, depth * 0.94));
     const pz = front.position.z;
-    for (const p of plugs) { p.o.position.set(p.side * (sx + 0.0006), p.y, pz); p.o.visible = ex < 0.15; }
-    valve.position.set(sx + 0.0025, H / 2 - 0.03, pz);
+    for (const p of plugs) p.o.position.set(p.side * (L / 2 + 0.0012), p.y, pz);
+    valve.position.set(L / 2 + 0.0012 + ex * 0.07, H / 2 - 0.03, pz);
     pipes.visible = ex < 0.25; pipes.position.z = bz + 0.012;
     rad.rotation.set(s.rx, s.ry, 0);
     camera.position.set(0, 0.12, s.dist); camera.lookAt(0, 0, 0);
