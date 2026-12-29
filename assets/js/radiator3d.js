@@ -146,7 +146,7 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
   // KONRAD-Logo auf der rechten Seitenblende
   const logoTex = new THREE.TextureLoader().load('/assets/logo.png');
   logoTex.colorSpace = THREE.SRGBColorSpace; logoTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  const logo = new THREE.Mesh(new THREE.PlaneGeometry(0.088, 0.088 * 207 / 600),
+  const logo = new THREE.Mesh(new THREE.PlaneGeometry(1, 207 / 600),
     new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }));
   logo.geometry.rotateY(Math.PI / 2); rad.add(logo);
   // Stopfen (graue Ringe) an den Seitenblenden
@@ -248,7 +248,7 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
     const sx = L / 2 + 0.0015 + ex * 0.06;
     sideL.position.set(-sx, 0, 0); sideR.position.set(sx, 0, 0);
     sideL.scale.z = sideR.scale.z = depth / D22;
-    logo.position.set(sx + 0.0024, 0.1, 0);
+    logo.position.set(sx + 0.0024, 0.16, 0); logo.scale.setScalar(Math.min(0.1056, depth * 0.94));
     const pz = front.position.z;
     for (const p of plugs) { p.o.position.set(p.side * (sx + 0.0006), p.y, pz); p.o.visible = ex < 0.15; }
     valve.position.set(sx + 0.0025, H / 2 - 0.03, pz);
