@@ -94,13 +94,13 @@ function grille(mat, depth, rows) {
 }
 
 // Seitenblende mit abgerundeten Ecken
-function sideCover(mat, depth) {
+function sideCover(mat, depth, holeZ = 0) {
   const r = 0.007, w = depth / 2, h = H / 2 + 0.004, s = new THREE.Shape();
   s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.quadraticCurveTo(w, -h, w, -h + r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h);
   s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, -h + r); s.quadraticCurveTo(-w, -h, -w + r, -h);
   // Langlöcher für Anschlüsse/Stopfen (oben und unten, an der Vorderplatte)
   for (const y of [H / 2 - 0.03, -H / 2 + 0.03]) {
-    const hp = new THREE.Path(); hp.absellipse(-(0.1 / 2 - PT), y, 0.0085, 0.014, 0, Math.PI * 2, true); s.holes.push(hp);
+    const hp = new THREE.Path(); hp.absellipse(-holeZ, y, 0.0085, 0.014, 0, Math.PI * 2, true); s.holes.push(hp);
   }
   const geo = new THREE.ExtrudeGeometry(s, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0008, bevelSegments: 2, curveSegments: 6 });
   geo.rotateY(Math.PI / 2); geo.translate(-0.0015, 0, 0);
@@ -146,7 +146,10 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
   const top = new THREE.Group();
   const g22 = grille(white, 0.1, 1), g33 = grille(white, 0.155, 2);
   top.add(g22, g33); rad.add(top);
-  const sideL = sideCover(white, 0.1), sideR = sideCover(white, 0.1); rad.add(sideL, sideR);
+  const HZ33 = 0.034;   // Typ 33: Löcher zwischen Mitte und Vorderplatte
+  const sideL = sideCover(white, 0.1), sideR = sideCover(white, 0.1);
+  const sideL33 = sideCover(white, 0.155, HZ33), sideR33 = sideCover(white, 0.155, HZ33);
+  rad.add(sideL, sideR, sideL33, sideR33);
   // KONRAD-Logo auf der rechten Seitenblende
   const logoTex = new THREE.TextureLoader().load('/assets/logo.png');
   logoTex.colorSpace = THREE.SRGBColorSpace; logoTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -250,10 +253,12 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
     g22.scale.z = depth / D22; g33.scale.z = depth / D33;
     top.position.set(0, H / 2 + 0.002 + ex * 0.09, 0);
     const sx = L / 2 + 0.0015 + ex * 0.06;
-    sideL.position.set(-sx, 0, 0); sideR.position.set(sx, 0, 0);
-    sideL.scale.z = sideR.scale.z = depth / D22;
+    const is33 = t33 > 0.5;
+    for (const [c, dd, on] of [[sideL, D22, !is33], [sideR, D22, !is33], [sideL33, D33, is33], [sideR33, D33, is33]]) {
+      c.visible = on; c.scale.z = depth / dd; c.position.set(c === sideL || c === sideL33 ? -sx : sx, 0, 0);
+    }
     logo.position.set(sx + 0.0024, 0.175, 0); logo.scale.setScalar(Math.min(0.1056, depth * 0.94));
-    const pz = front.position.z;
+    const pz = is33 ? HZ33 * depth / D33 : 0;
     for (const p of plugs) p.o.position.set(p.side * (L / 2 + 0.0012), p.y, pz);
     valve.position.set(L / 2 + 0.0012 + ex * 0.07, H / 2 - 0.03, pz);
     pipes.visible = ex < 0.25; pipes.position.z = bz + 0.012;
