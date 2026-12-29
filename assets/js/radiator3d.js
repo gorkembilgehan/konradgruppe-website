@@ -123,12 +123,12 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
   const warm = new THREE.PointLight(0xf7a02d, 1.4, 4); warm.position.set(0.9, -0.5, 1.2); scene.add(warm);
 
   const white = new THREE.MeshPhysicalMaterial({ color: 0xeceeea, roughness: 0.4, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.35 });
-  const finMat = new THREE.MeshStandardMaterial({ color: 0xe2e5e3, roughness: 0.5, metalness: 0.05, side: THREE.DoubleSide });
+  const finMat = new THREE.MeshStandardMaterial({ color: 0x6b7075, roughness: 0.42, metalness: 0.75, side: THREE.DoubleSide });
   const dark = new THREE.MeshStandardMaterial({ color: 0x2b3238, roughness: 0.6, metalness: 0.3 });
   const grey = new THREE.MeshStandardMaterial({ color: 0x9da3a6, roughness: 0.35, metalness: 0.4 });
   const chrome = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.12, metalness: 1 });
-  const glowMat = white.clone(); glowMat.transparent = true; glowMat.opacity = 0;
-  const glowFin = finMat.clone(); glowFin.transparent = true; glowFin.opacity = 0;
+  const glowMat = white.clone(); glowMat.transparent = true; glowMat.opacity = 0; glowMat.emissive = new THREE.Color(0x2aa8ff);
+  const glowFin = finMat.clone(); glowFin.transparent = true; glowFin.opacity = 0; glowFin.emissive = new THREE.Color(0x2aa8ff);
 
   const rad = new THREE.Group(); scene.add(rad);
 
@@ -204,10 +204,11 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
   function stateFromProgress(p) {
     // 0–0.2 Einführung · 0.22–0.42 Explosion Typ 22 · 0.5–0.62 dritte Ebene · 0.68–0.8 zusammensetzen
     const ex = ease(seg(p, 0.22, 0.42)) * (1 - ease(seg(p, 0.68, 0.8)));
-    const t33 = ease(seg(p, 0.5, 0.62));
+    const t33 = ease(seg(p, 0.48, 0.62));
     const ry = lerp(-0.5, -0.95, ease(seg(p, 0, 0.3))) + lerp(0, 0.55, ease(seg(p, 0.72, 0.95)));
     const rx = lerp(0.2, 0.34, ease(seg(p, 0.15, 0.4))) - 0.12 * ease(seg(p, 0.7, 0.9));
-    return { ex, t33, ry, rx, dist: 2.55 + ex * 0.55 + t33 * 0.12 };
+    const hl = 0.35 * seg(p, 0.6, 0.64) * (1 - seg(p, 0.66, 0.74));
+    return { ex, t33, ry, rx, hl, dist: 2.55 + ex * 0.6 + t33 * 0.15 };
   }
   // Lage der Schichten: [z Typ 22, z Typ 33, Spiegelung, Reihenfolge 22, Reihenfolge 33]
   const D22 = 0.1, D33 = 0.155;
@@ -224,11 +225,15 @@ export function mountRadiator(canvas, getProgress, opts = {}) {
     cv2.position.z = bz + PT; cv2.scale.z = cvD;
     cv3.position.z = PT; cv3.scale.z = 0.8;
     // Explosion
-    const gap = ex * 0.085;
+    const gap = ex * lerp(0.085, 0.1, t33);
     const o22 = new Map(layout22.map((o, i) => [o, (layout22.length / 2 - i - 0.5) * gap]));
     const o33 = new Map(layout33.map((o, i) => [o, (layout33.length / 2 - i - 0.5) * gap]));
     for (const o of layout33) o.position.z += lerp(o22.get(o) ?? o33.get(o), o33.get(o), t33);
-    glowMat.opacity = t33; glowFin.opacity = t33;
+    const drop = 1 - ease(clamp(t33 * 1.25));
+    third.position.y = cv3.position.y = drop * 0.75;
+    glowMat.opacity = glowFin.opacity = clamp(t33 * 2);
+    const hl = Math.sin(Math.PI * clamp(t33)) * 0.55 + (s.hl || 0);
+    glowMat.emissiveIntensity = glowFin.emissiveIntensity = hl;
     third.visible = cv3.visible = t33 > 0.01;
     g22.visible = t33 <= 0.5; g33.visible = t33 > 0.5;
     g22.scale.z = depth / D22; g33.scale.z = depth / D33;
